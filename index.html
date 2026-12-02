@@ -298,6 +298,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
 // id:[nombre, músculo, series, repMin, repMax, salto kg, 1=peso corporal, tipo m/f/c]
 const E={
@@ -645,7 +646,7 @@ return h+`<button class="sv dg" onclick="rst()">${rs?"¿Seguro? Toca otra vez pa
 function vHelp(){return `<div class="c"><b>Doble progresión</b><p>Trabaja en el rango de reps de cada ejercicio. Al llegar al máximo en todas las series, con 1–2 reps en reserva, sube el peso (+2,5 kg; +5 kg en pierna) y vuelve al mínimo.</p></div>
 <div class="c"><b>Cada cuánto subir</b><ul><li>Básicos: cada 1–2 semanas.</li><li>Aislamientos y mancuernas: cada 2–3 semanas, o una rep más.</li><li>Dos sesiones sin llegar al mínimo: baja un 5–10 %.</li></ul></div>
 <div class="c"><b>Variar y descansar</b><ul><li>Varía la rutina cada 4–6 semanas con el botón de Semana.</li><li>Cada 6–8 semanas haz una semana de descarga: mitad de series y ~60 % del peso.</li><li>Proteína de 1,6–2,2 g por kg, dormir 7–9 h.</li></ul></div>`}
-function vGui(){return `<h1>Ajustes</h1><div class="c"><b>Tema</b><div class="chips">${["dark","light","auto"].map(m=>`<button class="chip ${(st.mo||"dark")==m?"on":""}" onclick="mo('${m}')">${{auto:"Auto",light:"Claro",dark:"Oscuro"}[m]}</button>`).join("")}</div><div class="th">${Object.keys(TH).map(k=>`<button class="${(st.th||"Violeta")==k?"on":""}" style="background:${TH[k][0]}" title="${k}" onclick="sth('${k}')"></button>`).join("")}</div></div><div class="c"><b>Idioma</b><div style="margin-top:10px">${lgBtns()}</div></div><div class="c"><b>Cuenta</b><div style="margin-top:10px">${acBox()}</div></div><div class="c"><b>Recordatorios</b><div style="margin-top:6px">${ntBox()}</div></div><div class="c"><b>Tu nombre</b><input class="srch" id="nmi" maxlength="24" placeholder="Tu nombre" value="${esc(st.nm||"")}" onchange="nmS(this.value)"></div><div class="c"><b>Tutorial</b><p class="mu">Vuelve a ver la explicación paso a paso de cada función de la app.</p><button class="sv gh" onclick="tuGo()">Ver tutorial de nuevo</button></div><div class="c"><b>Mis máquinas</b><p class="mu">Cambia el equipo de tu gimnasio y la rutina se adapta.</p><button class="sv" onclick="tab='eq';R()">Editar mis máquinas</button></div><div class="c"><b>Copia de seguridad</b><p class="mu">Guarda tus pesos y tu racha en un archivo para no perderlos.</p><button class="sv" onclick="bk()">Descargar copia</button><button class="sv gh" onclick="g('fi').click()">Restaurar copia</button><input type="file" id="fi" accept=".json" hidden onchange="rb(this)"></div>`}
+function vGui(){return `<h1>Ajustes</h1><div class="c"><b>Tema</b><div class="chips">${["dark","light","auto"].map(m=>`<button class="chip ${(st.mo||"dark")==m?"on":""}" onclick="mo('${m}')">${{auto:"Auto",light:"Claro",dark:"Oscuro"}[m]}</button>`).join("")}</div><div class="th">${Object.keys(TH).map(k=>`<button class="${(st.th||"Violeta")==k?"on":""}" style="background:${TH[k][0]}" title="${k}" onclick="sth('${k}')"></button>`).join("")}</div></div><div class="c"><b>Idioma</b><div style="margin-top:10px">${lgBtns()}</div></div><div class="c"><b>Cuenta</b><div style="margin-top:10px">${acBox()}</div></div><div class="c"><b>Recordatorios</b><div style="margin-top:6px">${ntBox()}</div></div><div class="c"><b>Tu nombre</b><input class="srch" id="nmi" maxlength="24" placeholder="Tu nombre" value="${esc(st.nm||"")}" onchange="nmS(this.value)"></div><div class="c"><b>Tutorial</b><p class="mu">Vuelve a ver la explicación paso a paso de cada función de la app.</p><button class="sv gh" onclick="tuGo()">Ver tutorial de nuevo</button></div><div class="c"><b>Mis máquinas</b><p class="mu">Cambia el equipo de tu gimnasio y la rutina se adapta.</p><button class="sv" onclick="tab='eq';R()">Editar mis máquinas</button></div>`}
 
 // ===== Muñecos animados v2: cuerpo anatómico y máquinas dibujadas =====
 const RD=Math.PI/180,sn=a=>Math.sin(a*RD),cs=a=>Math.cos(a*RD),ad=(p,l,a)=>[p[0]+l*sn(a),p[1]+l*cs(a)],am=(p,l,a,s)=>[p[0]+s*l*sn(a),p[1]+l*cs(a)];
@@ -879,15 +880,23 @@ function setLg(c){st.lg=c;save();ap();R()}
 const lgBtns=()=>`<div class="lgl">${LANGS.map(([c,n,b,ok])=>`<button class="lgb ${st.lg==c?"on":""}" ${ok?`onclick="setLg('${c}')"`:"disabled"}><span class="lgc">${b}</span><span class="lgn">${n}</span>${ok?"":"<small>Próximamente</small>"}</button>`).join("")}</div>`;
 // ===== Cuenta y sincronización en la nube (Firebase Auth + Firestore) =====
 const FBCFG={apiKey:"AIzaSyAP1fN8YTp5p_TcC6bDme85iRC_Ykn3ElQ",authDomain:"gym-hipertrofia.firebaseapp.com",projectId:"gym-hipertrofia",storageBucket:"gym-hipertrofia.firebasestorage.app",messagingSenderId:"738864452928",appId:"1:738864452928:web:69fb81cf75094b059696a5"};
-let fbAuth=null,fbDb=null,fbUser=null,fbUnsub=null,fbT=null,fbReady=false;
+const FCM_VAPID="BMVNJZa8jNbRKxXckzcFbAitCVhKUmYroUiMdefJto4JQuz_drD6dxfSbMZ8BGi-RpwxyULNTS3_jdwdrLkFraI";
+let fbAuth=null,fbDb=null,fbMsg=null,fbUser=null,fbUnsub=null,fbT=null,fbReady=false;
+async function fcmReg(){if(!fbUser||!fbMsg||!("Notification" in window)||Notification.permission!="granted")return;
+try{const reg=await navigator.serviceWorker.getRegistration();
+const tok=await fbMsg.getToken({vapidKey:FCM_VAPID,serviceWorkerRegistration:reg});
+if(tok)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:tok,tz:Intl.DateTimeFormat().resolvedOptions().timeZone},{merge:true}).catch(()=>{})
+}catch(e){}}
+function fcmClear(){if(fbUser&&fbDb)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:null},{merge:true}).catch(()=>{})}
 function fbInit(){
 try{
 if(!window.firebase||fbReady)return;
 firebase.initializeApp(FBCFG);fbAuth=firebase.auth();fbDb=firebase.firestore();
 try{fbDb.enablePersistence({synchronizeTabs:true})}catch(e){}
+try{fbMsg=firebase.messaging()}catch(e){}
 fbReady=true;
 fbAuth.onAuthStateChanged(u=>{
-if(u){fbUser=u;st.ac={n:u.displayName||"",e:u.email||"",p:u.photoURL||"",s:u.uid};if(!st.nm&&u.displayName)st.nm=u.displayName.split(" ")[0].slice(0,24);save();fbPull();fbListen()}
+if(u){fbUser=u;st.ac={n:u.displayName||"",e:u.email||"",p:u.photoURL||"",s:u.uid};if(!st.nm&&u.displayName)st.nm=u.displayName.split(" ")[0].slice(0,24);save();fbPull();fbListen();fcmReg()}
 else{fbUser=null;if(fbUnsub){fbUnsub();fbUnsub=null}}
 if(tab=="gui"||tab=="tu")R()
 })
@@ -915,11 +924,11 @@ function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().ca
 function acBox(){return st.ac?`<div class="acc">${st.ac.p?`<img src="${esc(st.ac.p)}" alt="" referrerpolicy="no-referrer">`:`<span class="acv">${esc((st.ac.n||"?")[0])}</span>`}<div style="flex:1;min-width:0"><b>${esc(st.ac.n)}</b><br><small class="mu">${esc(st.ac.e)}</small></div></div><p class="mu">${tl("Sesión iniciada con Google · tus datos se sincronizan en la nube")}</p><button class="sv gh" onclick="gOut()">${tl("Cerrar sesión")}</button>`:`<button class="sv" onclick="gIn()">${tl("Continuar con Google")}</button><p class="mu" style="margin:10px 0 0">${tl("Inicia sesión para que tus datos se guarden también en la nube y no se pierdan al cambiar de móvil.")}</p>`}
 // ===== Recordatorios de racha =====
 function ntOK(){return "Notification" in window&&Notification.permission=="granted"&&!!(st.nt&&st.nt.on)}
-function ntBox(){const n=st.nt||{},on=ntOK();return `<div class="ntr"><div><b>Recordatorio de racha</b><br><small class="mu">${on?"Activado":"Desactivado"}</small></div><button class="sv ${on?"gh":""}" style="margin:0;width:auto;padding:10px 16px" onclick="${on?"ntOff()":"ntOn()"}">${on?"Desactivar recordatorios":"Activar recordatorios"}</button></div><div class="ntr"><span>Hora del aviso</span><input type="time" class="srch tmi" value="${n.t||"20:00"}" onchange="ntTime(this.value)"></div><button class="sv gh" onclick="ntTest()">Probar notificación</button>`}
+function ntBox(){const n=st.nt||{},on=ntOK();return `<div class="ntr"><div><b>Recordatorio de racha</b><br><small class="mu">${on?"Activado":"Desactivado"}</small></div><button class="sv ${on?"gh":""}" style="margin:0;width:auto;padding:10px 16px" onclick="${on?"ntOff()":"ntOn()"}">${on?"Desactivar recordatorios":"Activar recordatorios"}</button></div><div class="ntr"><span>Hora del aviso</span><input type="time" class="srch tmi" value="${n.t||"20:00"}" onchange="ntTime(this.value)"></div><button class="sv gh" onclick="ntTest()">Probar notificación</button>${on&&!st.ac?`<p class="mu" style="margin-top:10px">Inicia sesión con Google para que el aviso te llegue incluso con la app totalmente cerrada.</p>`:""}`}
 async function ntOn(){if(!("Notification" in window)){toast("Tu navegador no admite notificaciones");return}
 let p=Notification.permission;if(p!="granted"){try{p=await Notification.requestPermission()}catch(e){}}
-if(p=="granted"){st.nt=Object.assign(st.nt||{},{on:1,t:(st.nt&&st.nt.t)||"20:00"});save();toast("Recordatorios activados");ntChk()}else toast("Permiso de notificaciones denegado");R()}
-function ntOff(){st.nt=Object.assign(st.nt||{},{on:0});save();toast("Recordatorios desactivados");R()}
+if(p=="granted"){st.nt=Object.assign(st.nt||{},{on:1,t:(st.nt&&st.nt.t)||"20:00"});save();toast("Recordatorios activados");ntChk();fcmReg()}else toast("Permiso de notificaciones denegado");R()}
+function ntOff(){st.nt=Object.assign(st.nt||{},{on:0});save();toast("Recordatorios desactivados");R();fcmClear()}
 function ntTime(v){st.nt=Object.assign(st.nt||{},{t:v||"20:00"});save()}
 function ntShow(ti,b){const o={body:tl(b),tag:"streak"},f=()=>{try{new Notification(tl(ti),o)}catch(e){}};
 try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(tl(ti),o):f()).catch(f);else f()}catch(e){f()}}
@@ -947,9 +956,9 @@ const TU=[
 ["Recordatorios","Recibe un aviso a la hora que elijas si ese día toca entrenar y aún no has guardado nada, para no perder tu racha. Funciona con la app abierta o en segundo plano; los avisos exactos con la app cerrada del todo llegarán con la versión de Google Play.","nt"],
 ["Variar la rutina","En Semana eliges tus días y puedes variar la rutina cuando quieras. La app sortea ejercicios nuevos para los mismos músculos, con máquinas, peso libre o calistenia, sin perder la lógica del entrenamiento.","vr"],
 ["Tu progreso","Aquí ves tu fuerza, el volumen semanal, las series por músculo, los días entrenados y tu peso corporal. Sirve para comprobar que avanzas y que no se te olvida ningún músculo.","pro"],
-["Ajustes","Cambia el tema y el color, edita tus máquinas, haz una copia de seguridad de tus datos y vuelve a ver este tutorial cuando quieras.","th"],
+["Ajustes","Cambia el tema y el color, edita tus máquinas y vuelve a ver este tutorial cuando quieras.","th"],
 ["Todo listo","","fin"]];
-const NV={hoy:"Tu entreno del día con técnica animada, pesos y descansos.",sem:"Tus días de entreno y el botón para variar la rutina.",pro:"Gráficas de fuerza, volumen, series por músculo y tu peso corporal.",gui:"Tema, idioma, cuenta, máquinas, recordatorios, copia de seguridad y este tutorial."};
+const NV={hoy:"Tu entreno del día con técnica animada, pesos y descansos.",sem:"Tus días de entreno y el botón para variar la rutina.",pro:"Gráficas de fuerza, volumen, series por músculo y tu peso corporal.",gui:"Tema, idioma, cuenta, máquinas, recordatorios y este tutorial."};
 const DH=[{d:"2026-10-20",w:60,r:[10,10,9,8]},{d:"2026-10-22",w:57.5,r:[10,10,10,10]}];
 const tuCard=sets=>`<div class="st" style="margin:0 0 10px"><button onclick="tuAdj(-1)">−</button><div><input id="tdw" type="number" inputmode="decimal" step="any" value="57.5" oninput="tuAdj(0)"><small>kg</small></div><button onclick="tuAdj(1)">+</button></div><div class="mt"><i id="bp1"></i><u id="kp1"></u><u id="k2p1"></u></div><div class="zn" id="zp1"></div>`+(sets?`<div class="sr" style="margin-top:12px">${[0,1,2].map(i=>`<div><span>${i+1}</span><div class="wg"><button type="button" tabindex="-1" onclick="wSt(this,-1)">−</button><div class="wn"><input type="number" inputmode="decimal" step="any" id="tds${i}" data-st="2.5" value="57.5" oninput="this.dataset.m=1"><i>kg</i></div><button type="button" tabindex="-1" onclick="wSt(this,1)">+</button></div><div class="wn rn"><input type="number" inputmode="numeric" value="${[10,9,9][i]}"><i>reps</i></div></div>`).join("")}</div>`:"");
 const TI={
@@ -1091,8 +1100,6 @@ function ap(){const r=document.documentElement,m=st.mo||"dark";r.setAttribute("d
 function mo(m){st.mo=m;save();ap();R()}
 function sth(k){st.th=k;save();ap();R()}
 // Copia de seguridad
-function bk(){const b=new Blob([JSON.stringify(st)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="gym-copia-"+td()+".json";a.click();toast("Copia descargada")}
-function rb(i){const f=i.files[0];if(!f)return;f.text().then(t=>{try{st=Object.assign(st,JSON.parse(t));save();ap();R();toast("Copia restaurada")}catch(e){toast("Archivo no válido")}})}
 let hlpOpen=false;
 function hlpT(e){if(e)e.stopPropagation();hlpOpen=!hlpOpen;hlpR()}
 function hlpClose(){if(!hlpOpen)return;hlpOpen=false;hlpR()}

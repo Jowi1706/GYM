@@ -1,6 +1,6 @@
 // Service worker: permite notificaciones, instalar la app y usarla sin conexión.
 // Sube un número la próxima vez que cambies el HTML para que los móviles descarguen la versión nueva.
-const CACHE = "gym-v10";
+const CACHE = "gym-v12";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -31,6 +31,16 @@ self.addEventListener("fetch", e => {
         caches.match(e.request).then(hit => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined))
       )
   );
+});
+
+// Aviso push de Firebase Cloud Messaging, entregado aunque la app esté cerrada del todo.
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) {}
+  const n = d.notification || {};
+  const title = n.title || "Gym";
+  const body = n.body || "";
+  e.waitUntil(self.registration.showNotification(title, { body, tag: "streak", icon: "./icons/icon-192.png", badge: "./icons/icon-192.png" }));
 });
 
 self.addEventListener("notificationclick", e => {
