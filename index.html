@@ -878,7 +878,7 @@ function navT(){document.querySelectorAll("nav button").forEach(b=>{const n=b.la
 function setLg(c){st.lg=c;save();ap();R()}
 const lgBtns=()=>`<div class="lgl">${LANGS.map(([c,n,b,ok])=>`<button class="lgb ${st.lg==c?"on":""}" ${ok?`onclick="setLg('${c}')"`:"disabled"}><span class="lgc">${b}</span><span class="lgn">${n}</span>${ok?"":"<small>Próximamente</small>"}</button>`).join("")}</div>`;
 // ===== Cuenta y sincronización en la nube (Firebase Auth + Firestore) =====
-const FBCFG={apiKey:"AIzaSyAPr8RiXaNJueKM8HATuyievrBOUXXZ7lg",authDomain:"gym-joel.firebaseapp.com",projectId:"gym-joel",storageBucket:"gym-joel.firebasestorage.app",messagingSenderId:"944724620387",appId:"1:944724620387:web:3a29e0c9d41a90d1b9f456"};
+const FBCFG={apiKey:"AIzaSyAP1fN8YTp5p_TcC6bDme85iRC_Ykn3ElQ",authDomain:"gym-hipertrofia.firebaseapp.com",projectId:"gym-hipertrofia",storageBucket:"gym-hipertrofia.firebasestorage.app",messagingSenderId:"738864452928",appId:"1:738864452928:web:69fb81cf75094b059696a5"};
 let fbAuth=null,fbDb=null,fbUser=null,fbUnsub=null,fbT=null,fbReady=false;
 function fbInit(){
 try{
@@ -889,7 +889,7 @@ fbReady=true;
 fbAuth.onAuthStateChanged(u=>{
 if(u){fbUser=u;st.ac={n:u.displayName||"",e:u.email||"",p:u.photoURL||"",s:u.uid};if(!st.nm&&u.displayName)st.nm=u.displayName.split(" ")[0].slice(0,24);save();fbPull();fbListen()}
 else{fbUser=null;if(fbUnsub){fbUnsub();fbUnsub=null}}
-if(tab=="gui")R()
+if(tab=="gui"||tab=="tu")R()
 })
 }catch(e){}}
 function fbMerge(json){try{const ac=st.ac,d=JSON.parse(json);st=Object.assign({},st,d);st.ac=ac;localStorage.setItem("gymv1",JSON.stringify(st))}catch(e){}}
