@@ -72,7 +72,7 @@ jobs:
       - name: Compilar el .aab firmado
         working-directory: android-app/android-app/android
         env:
-          RELEASE_KEYSTORE_PATH: app/release.keystore
+          RELEASE_KEYSTORE_PATH: release.keystore
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
