@@ -53,6 +53,9 @@ jobs:
           cp overrides/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           cp overrides/root-build.gradle android/build.gradle
           cp overrides/gradle-wrapper.properties android/gradle/wrapper/gradle-wrapper.properties
+          sed -i "s/compileSdkVersion = 34/compileSdkVersion = 35/" android/variables.gradle
+          sed -i "s/targetSdkVersion = 34/targetSdkVersion = 35/" android/variables.gradle
+          sed -i "s/minSdkVersion = 22/minSdkVersion = 23/" android/variables.gradle
           
       - name: Generar iconos y splash screen
         run: npx capacitor-assets generate --android
