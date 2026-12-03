@@ -1,0 +1,82 @@
+name: Compilar Android (.aab)
+
+# Se puede lanzar a mano desde la pestaña "Actions" de GitHub (botón "Run workflow"),
+# o automáticamente cuando cambie la app web o el proyecto de Android.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "sw.js"
+      - "manifest.json"
+      - "icons/**"
+      - "android-app/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Instalar dependencias de Capacitor
+        run: npm install
+
+      - name: Copiar la app web más reciente a www/
+        run: |
+          mkdir -p www
+          cp ../index.html www/index.html
+          cp ../sw.js www/sw.js
+          cp ../manifest.json www/manifest.json
+          rm -rf www/icons
+          cp -r ../icons www/icons
+
+      - name: Generar el proyecto nativo de Android
+        run: npx cap add android
+
+      - name: Aplicar nuestros ajustes (firma de la app + AdMob)
+        run: |
+          cp overrides/build.gradle android/app/build.gradle
+          cp overrides/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+
+      - name: Generar iconos y splash screen
+        run: npx capacitor-assets generate --android
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Preparar el certificado de firma
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
+
+      - name: Compilar el .aab firmado
+        working-directory: android-app/android
+        env:
+          RELEASE_KEYSTORE_PATH: app/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew bundleRelease
+
+      - name: Subir el .aab como descarga del workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: gym-hipertrofia-aab
+          path: android-app/android/app/build/outputs/bundle/release/app-release.aab
