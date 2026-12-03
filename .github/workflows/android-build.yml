@@ -1,7 +1,5 @@
 name: Compilar Android (.aab)
 
-# Se puede lanzar a mano desde la pestaña "Actions" de GitHub (botón "Run workflow"),
-# o automáticamente cuando cambie la app web o el proyecto de Android.
 on:
   workflow_dispatch: {}
   push:
@@ -18,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: android-app
+        working-directory: android-app/android-app
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
@@ -40,11 +38,11 @@ jobs:
       - name: Copiar la app web más reciente a www/
         run: |
           mkdir -p www
-          cp ../index.html www/index.html
-          cp ../sw.js www/sw.js
-          cp ../manifest.json www/manifest.json
+          cp ../../index.html www/index.html
+          cp ../../sw.js www/sw.js
+          cp ../../manifest.json www/manifest.json
           rm -rf www/icons
-          cp -r ../icons www/icons
+          cp -r ../../icons www/icons
 
       - name: Generar el proyecto nativo de Android
         run: npx cap add android
@@ -67,7 +65,7 @@ jobs:
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
 
       - name: Compilar el .aab firmado
-        working-directory: android-app/android
+        working-directory: android-app/android-app/android
         env:
           RELEASE_KEYSTORE_PATH: app/release.keystore
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -79,4 +77,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gym-hipertrofia-aab
-          path: android-app/android/app/build/outputs/bundle/release/app-release.aab
+          path: android-app/android-app/android/app/build/outputs/bundle/release/app-release.aab
