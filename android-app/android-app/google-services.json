@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "738864452928",
+    "project_id": "gym-hipertrofia",
+    "storage_bucket": "gym-hipertrofia.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738864452928:android:a155bf2ac43f96ec9696a5",
+        "android_client_info": {
+          "package_name": "com.gymhipertrofia.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "738864452928-d5lh8pf2812spvcs8hl66i35rsr051q0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfQdD3GyidXZBxHaqzuS7qWSQnFGxZxrY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "738864452928-d5lh8pf2812spvcs8hl66i35rsr051q0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
