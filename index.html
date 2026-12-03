@@ -403,7 +403,7 @@ const PN={1:"1 día: cuerpo completo",2:"2 días: cuerpo completo A y B",3:"3 d�
 const M={maq:"Máquinas",lib:"Peso libre",cal:"Calistenia",mix:"Mixto"};
 const DNL=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],DN=DNL.map(x=>x.slice(0,3));
 const g=i=>document.getElementById(i),fmt=n=>+(+n).toFixed(2),ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),dt=s=>new Date(s+"T12:00:00");
-let st={days:[0,1,2,3,4],log:{},att:{},sub:{},vm:"maq",sd:0,vd:"",start:""},tab="hoy",sel=(new Date().getDay()+6)%7,pe="",rs=0,tt,calOff=0,msSel="pecho";
+let st={days:[0,1,2,3,4],log:{},att:{},sub:{},vm:"maq",sd:0,vd:"",start:""},tab="hoy",sel=(new Date().getDay()+6)%7,pe="",rs=0,tt,calOff=0,msSel="pecho",delAccFlag=0;
 const LOC={es:"es-ES",en:"en-US",de:"de-DE",fr:"fr-FR",it:"it-IT",pt:"pt-BR"};
 const MT=[["pecho","Pecho"],["cintura","Cintura"],["cadera","Cadera"],["brazo","Brazo"],["muslo","Muslo"],["cuello","Cuello"]];
 try{const s=localStorage.getItem("gymv1");if(s)st=Object.assign(st,JSON.parse(s))}catch(e){}
@@ -885,9 +885,9 @@ let fbAuth=null,fbDb=null,fbMsg=null,fbUser=null,fbUnsub=null,fbT=null,fbReady=f
 async function fcmReg(){if(!fbUser||!fbMsg||!("Notification" in window)||Notification.permission!="granted")return;
 try{const reg=await navigator.serviceWorker.getRegistration();
 const tok=await fbMsg.getToken({vapidKey:FCM_VAPID,serviceWorkerRegistration:reg});
-if(tok)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:tok,tz:Intl.DateTimeFormat().resolvedOptions().timeZone},{merge:true}).catch(()=>{})
+if(tok)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:tok,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,ntOn:true},{merge:true}).catch(()=>{})
 }catch(e){}}
-function fcmClear(){if(fbUser&&fbDb)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:null},{merge:true}).catch(()=>{})}
+function fcmClear(){if(fbUser&&fbDb)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:null,ntOn:false},{merge:true}).catch(()=>{})}
 function fbInit(){
 try{
 if(!window.firebase||fbReady)return;
@@ -920,8 +920,15 @@ fbDb.collection("users").doc(fbUser.uid).set({data:JSON.stringify(c),ts:st.ts,e:
 if(now)go();else fbT=setTimeout(go,1200)}
 function gIn(){if(!fbReady){toast(tl("No se pudo conectar. Revisa tu conexión."));return}
 fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(e&&e.code!="auth/popup-closed-by-user")toast(tl("No se pudo iniciar sesión"))})}
-function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().catch(()=>{});fbUser=null;st.ac=null;save();R()}
-function acBox(){return st.ac?`<div class="acc">${st.ac.p?`<img src="${esc(st.ac.p)}" alt="" referrerpolicy="no-referrer">`:`<span class="acv">${esc((st.ac.n||"?")[0])}</span>`}<div style="flex:1;min-width:0"><b>${esc(st.ac.n)}</b><br><small class="mu">${esc(st.ac.e)}</small></div></div><p class="mu">${tl("Sesión iniciada con Google · tus datos se sincronizan en la nube")}</p><button class="sv gh" onclick="gOut()">${tl("Cerrar sesión")}</button>`:`<button class="sv" onclick="gIn()">${tl("Continuar con Google")}</button><p class="mu" style="margin:10px 0 0">${tl("Inicia sesión para que tus datos se guarden también en la nube y no se pierdan al cambiar de móvil.")}</p>`}
+function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().catch(()=>{});fbUser=null;st.ac=null;delAccFlag=0;save();R()}
+function delAcc(){if(!fbUser)return;if(!delAccFlag){delAccFlag=1;R();return}
+delAccFlag=0;const uid=fbUser.uid,db=fbDb,au=fbAuth;
+if(fbUnsub){fbUnsub();fbUnsub=null}
+fbUser=null;st.ac=null;save();R();
+toast(tl("Tus datos en la nube se han eliminado"));
+if(db)db.collection("users").doc(uid).delete().catch(()=>{});
+if(au)au.signOut().catch(()=>{})}
+function acBox(){return st.ac?`<div class="acc">${st.ac.p?`<img src="${esc(st.ac.p)}" alt="" referrerpolicy="no-referrer">`:`<span class="acv">${esc((st.ac.n||"?")[0])}</span>`}<div style="flex:1;min-width:0"><b>${esc(st.ac.n)}</b><br><small class="mu">${esc(st.ac.e)}</small></div></div><p class="mu">${tl("Sesión iniciada con Google · tus datos se sincronizan en la nube")}</p><button class="sv gh" onclick="gOut()">${tl("Cerrar sesión")}</button><button class="sv dg" style="margin-top:8px" onclick="delAcc()">${delAccFlag?tl("¿Seguro? Toca otra vez para eliminar tus datos de la nube"):tl("Eliminar mis datos de la nube")}</button>`:`<button class="sv" onclick="gIn()">${tl("Continuar con Google")}</button><p class="mu" style="margin:10px 0 0">${tl("Inicia sesión para que tus datos se guarden también en la nube y no se pierdan al cambiar de móvil.")}</p>`}
 // ===== Recordatorios de racha =====
 function ntOK(){return "Notification" in window&&Notification.permission=="granted"&&!!(st.nt&&st.nt.on)}
 function ntBox(){const n=st.nt||{},on=ntOK();return `<div class="ntr"><div><b>Recordatorio de racha</b><br><small class="mu">${on?"Activado":"Desactivado"}</small></div><button class="sv ${on?"gh":""}" style="margin:0;width:auto;padding:10px 16px" onclick="${on?"ntOff()":"ntOn()"}">${on?"Desactivar recordatorios":"Activar recordatorios"}</button></div><div class="ntr"><span>Hora del aviso</span><input type="time" class="srch tmi" value="${n.t||"20:00"}" onchange="ntTime(this.value)"></div><button class="sv gh" onclick="ntTest()">Probar notificación</button>${on&&!st.ac?`<p class="mu" style="margin-top:10px">Inicia sesión con Google para que el aviso te llegue incluso con la app totalmente cerrada.</p>`:""}`}
@@ -1099,7 +1106,6 @@ const TH={Violeta:["#6d4aff","#9a82ff"],Océano:["#0a84c6","#38bdf8"],Bosque:["#
 function ap(){const r=document.documentElement,m=st.mo||"dark";r.setAttribute("data-theme",m);const dk=m=="dark"||(m=="auto"&&matchMedia("(prefers-color-scheme:dark)").matches),t=TH[st.th]||TH.Violeta;r.style.setProperty("--ac",t[dk?1:0]);const tm=g("themeMeta");if(tm)tm.setAttribute("content",dk?"#09090b":"#fafafa");r.lang=st.lg||"es";document.title=tl("Gym · Hipertrofia");navT();const hb=g("hlpBL");if(hb)hb.setAttribute("aria-label",tl("Guía"))}
 function mo(m){st.mo=m;save();ap();R()}
 function sth(k){st.th=k;save();ap();R()}
-// Copia de seguridad
 let hlpOpen=false;
 function hlpT(e){if(e)e.stopPropagation();hlpOpen=!hlpOpen;hlpR()}
 function hlpClose(){if(!hlpOpen)return;hlpOpen=false;hlpR()}
