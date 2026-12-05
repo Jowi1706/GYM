@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "738864452928-l1d4o7qjm76096g7e7gmdjajdjj0k2lq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gymhipertrofia.app",
+            "certificate_hash": "6f7a573592792c7727c87b58e2e177cbabcc74cc"
+          }
+        },
+        {
           "client_id": "738864452928-d5lh8pf2812spvcs8hl66i35rsr051q0.apps.googleusercontent.com",
           "client_type": 3
         }
