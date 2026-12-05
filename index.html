@@ -947,14 +947,14 @@ if(isNative()){gInNative();return}
 fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(e&&e.code!="auth/popup-closed-by-user")toast(tl("No se pudo iniciar sesión"))})}
 async function gInNative(){
 const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;
-if(!FA){toast(tl("No se pudo iniciar sesión"));return}
+if(!FA){toast("DEBUG: plugin FirebaseAuthentication no encontrado");return}
 try{
 const r=await FA.signInWithGoogle();
 const c=r&&r.credential;
-if(!c||!c.idToken){toast(tl("No se pudo iniciar sesión"));return}
+if(!c||!c.idToken){toast("DEBUG: sin idToken, r="+JSON.stringify(r));return}
 const cred=firebase.auth.GoogleAuthProvider.credential(c.idToken,c.accessToken||null);
 await fbAuth.signInWithCredential(cred)
-}catch(e){toast(tl("No se pudo iniciar sesión"))}}
+}catch(e){toast("DEBUG ERR: "+(e&&(e.code||e.message||e.name)||"")+" | "+JSON.stringify(e))}}
 function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().catch(()=>{});
 if(isNative()){const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(FA)FA.signOut().catch(()=>{})}
 fbUser=null;st.ac=null;delAccFlag=0;save();R()}
