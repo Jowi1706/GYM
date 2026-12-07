@@ -947,14 +947,14 @@ if(isNative()){gInNative();return}
 fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(e&&e.code!="auth/popup-closed-by-user")toast(tl("No se pudo iniciar sesión"))})}
 async function gInNative(){
 const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;
-if(!FA){toast("DEBUG: plugin FirebaseAuthentication no encontrado");return}
+if(!FA)return;
 try{
 const r=await FA.signInWithGoogle();
 const c=r&&r.credential;
-if(!c||!c.idToken){toast("DEBUG: sin idToken, r="+JSON.stringify(r));return}
+if(!c||!c.idToken)return;
 const cred=firebase.auth.GoogleAuthProvider.credential(c.idToken,c.accessToken||null);
 await fbAuth.signInWithCredential(cred)
-}catch(e){toast("DEBUG ERR: "+(e&&(e.code||e.message||e.name)||"")+" | "+JSON.stringify(e))}}
+}catch(e){toast("No se pudo iniciar sesión")}}
 function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().catch(()=>{});
 if(isNative()){const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(FA)FA.signOut().catch(()=>{})}
 fbUser=null;st.ac=null;delAccFlag=0;save();R()}
@@ -968,20 +968,37 @@ if(au)au.signOut().catch(()=>{});
 if(isNative()){const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(FA)FA.signOut().catch(()=>{})}}
 function acBox(){return st.ac?`<div class="acc">${st.ac.p?`<img src="${esc(st.ac.p)}" alt="" referrerpolicy="no-referrer">`:`<span class="acv">${esc((st.ac.n||"?")[0])}</span>`}<div style="flex:1;min-width:0"><b>${esc(st.ac.n)}</b><br><small class="mu">${esc(st.ac.e)}</small></div></div><p class="mu">${tl("Sesión iniciada con Google · tus datos se sincronizan en la nube")}</p><button class="sv gh" onclick="gOut()">${tl("Cerrar sesión")}</button><button class="sv dg" style="margin-top:8px" onclick="delAcc()">${delAccFlag?tl("¿Seguro? Toca otra vez para eliminar tus datos de la nube"):tl("Eliminar mis datos de la nube")}</button>`:`<button class="sv" onclick="gIn()">${tl("Continuar con Google")}</button><p class="mu" style="margin:10px 0 0">${tl("Inicia sesión para que tus datos se guarden también en la nube y no se pierdan al cambiar de móvil.")}</p>`}
 // ===== Recordatorios de racha =====
-function ntOK(){return "Notification" in window&&Notification.permission=="granted"&&!!(st.nt&&st.nt.on)}
-function ntBox(){const n=st.nt||{},on=ntOK();return `<div class="ntr"><div><b>Recordatorio de racha</b><br><small class="mu">${on?"Activado":"Desactivado"}</small></div><button class="sv ${on?"gh":""}" style="margin:0;width:auto;padding:10px 16px" onclick="${on?"ntOff()":"ntOn()"}">${on?"Desactivar recordatorios":"Activar recordatorios"}</button></div><div class="ntr"><span>Hora del aviso</span><input type="time" class="srch tmi" value="${n.t||"20:00"}" onchange="ntTime(this.value)"></div><button class="sv gh" onclick="ntTest()">Probar notificación</button>${on&&!st.ac?`<p class="mu" style="margin-top:10px">Inicia sesión con Google para que el aviso te llegue incluso con la app totalmente cerrada.</p>`:""}`}
-async function ntOn(){if(!("Notification" in window)){toast("Tu navegador no admite notificaciones");return}
+function ntPlug(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications}
+function ntOK(){if(isNative())return !!(st.nt&&st.nt.on&&st.nt.gr);return "Notification" in window&&Notification.permission=="granted"&&!!(st.nt&&st.nt.on)}
+function ntBox(){const n=st.nt||{},on=ntOK();return `<div class="ntr"><div><b>Recordatorio de racha</b><br><small class="mu">${on?"Activado":"Desactivado"}</small></div><button class="sv ${on?"gh":""}" style="margin:0;width:auto;padding:10px 16px" onclick="${on?"ntOff()":"ntOn()"}">${on?"Desactivar recordatorios":"Activar recordatorios"}</button></div><div class="ntr"><span>Hora del aviso</span><input type="time" class="srch tmi" value="${n.t||"20:00"}" onchange="ntTime(this.value)"></div><button class="sv gh" onclick="ntTest()">Probar notificación</button>${on&&!isNative()&&!st.ac?`<p class="mu" style="margin-top:10px">Inicia sesión con Google para que el aviso te llegue incluso con la app totalmente cerrada.</p>`:""}`}
+async function ntSchedule(){const L=ntPlug();if(!L)return;const[hh,mm]=((st.nt&&st.nt.t)||"20:00").split(":").map(Number);
+try{await L.cancel({notifications:[{id:9001}]})}catch(e){}
+try{await L.schedule({notifications:[{id:9001,title:"Gym",body:"Hoy te toca entrenar. Abre la app y guarda tu progreso.",schedule:{on:{hour:hh,minute:mm},allowWhileIdle:true}}]})}catch(e){}}
+async function ntOn(){
+if(isNative()){const L=ntPlug();if(!L){toast("Las notificaciones no están disponibles");return}
+let p;try{p=await L.checkPermissions()}catch(e){p={display:"denied"}}
+if(p.display!="granted"){try{p=await L.requestPermissions()}catch(e){p={display:"denied"}}}
+if(p.display=="granted"){st.nt=Object.assign(st.nt||{},{on:1,gr:1,t:(st.nt&&st.nt.t)||"20:00"});save();await ntSchedule();toast("Recordatorios activados")}else toast("Permiso de notificaciones denegado");R();return}
+if(!("Notification" in window)){toast("Tu navegador no admite notificaciones");return}
 let p=Notification.permission;if(p!="granted"){try{p=await Notification.requestPermission()}catch(e){}}
 if(p=="granted"){st.nt=Object.assign(st.nt||{},{on:1,t:(st.nt&&st.nt.t)||"20:00"});save();toast("Recordatorios activados");ntChk();fcmReg()}else toast("Permiso de notificaciones denegado");R()}
-function ntOff(){st.nt=Object.assign(st.nt||{},{on:0});save();toast("Recordatorios desactivados");R();fcmClear()}
-function ntTime(v){st.nt=Object.assign(st.nt||{},{t:v||"20:00"});save()}
+function ntOff(){st.nt=Object.assign(st.nt||{},{on:0});save();toast("Recordatorios desactivados");R();if(isNative()){const L=ntPlug();if(L)L.cancel({notifications:[{id:9001}]}).catch(()=>{})}else fcmClear()}
+function ntTime(v){st.nt=Object.assign(st.nt||{},{t:v||"20:00"});save();if(isNative()&&st.nt.on)ntSchedule()}
 function ntShow(ti,b){const o={body:tl(b),tag:"streak"},f=()=>{try{new Notification(tl(ti),o)}catch(e){}};
 try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(tl(ti),o):f()).catch(f);else f()}catch(e){f()}}
-function ntTest(){if(!("Notification" in window)||Notification.permission!="granted"){toast("Activa primero los recordatorios");return}ntShow("Gym","Así se verá tu recordatorio de racha.")}
-function ntChk(){const n=st.nt;if(!n||!n.on||!ntOK())return;const d=new Date(),k=td();if(n.last==k)return;
+async function ntTest(){
+if(isNative()){const L=ntPlug();if(!L){toast("Las notificaciones no están disponibles");return}
+let p;try{p=await L.checkPermissions()}catch(e){p={display:"denied"}}
+if(p.display!="granted"){toast("Activa primero los recordatorios");return}
+try{await L.schedule({notifications:[{id:9002,title:"Gym",body:"Así se verá tu recordatorio de racha.",schedule:{at:new Date(Date.now()+2000)}}]})}catch(e){}
+return}
+if(!("Notification" in window)||Notification.permission!="granted"){toast("Activa primero los recordatorios");return}ntShow("Gym","Así se verá tu recordatorio de racha.")}
+function ntChk(){if(isNative())return;const n=st.nt;if(!n||!n.on||!ntOK())return;const d=new Date(),k=td();if(n.last==k)return;
 const[hh,mm]=(n.t||"20:00").split(":").map(Number);if(d.getHours()*60+d.getMinutes()<hh*60+mm)return;
 if(!st.days.includes((d.getDay()+6)%7)||days().has(k))return;
 n.last=k;save();const r=strk();ntShow("Gym",r.run?`Tu racha de ${r.run} días está en juego. Hoy te toca entrenar.`:"Hoy te toca entrenar. Guarda un ejercicio para empezar tu racha.")}
+async function ntInit(){if(!isNative()||!st.nt||!st.nt.on)return;const L=ntPlug();if(!L)return;
+try{const p=await L.checkPermissions();st.nt.gr=p.display=="granted"?1:0;save();if(st.nt.gr)await ntSchedule()}catch(e){}}
 // ===== Tutorial inicial =====
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tuI=0,tuEq0="",tuVm="mix",tuTi,tuE=0;
@@ -1166,6 +1183,7 @@ tuEq0=JSON.stringify(st.eq);
 try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 fbInit();
 adsInit();
+ntInit();
 setInterval(ntChk,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){ntChk();adsMaybeShow()}});
 ap();R();requestAnimationFrame(tk);try{navigator.storage&&navigator.storage.persist()}catch(e){}
 </script>
