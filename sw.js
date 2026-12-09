@@ -1,6 +1,6 @@
 // Service worker: permite notificaciones, instalar la app y usarla sin conexión.
 // Sube un número la próxima vez que cambies el HTML para que los móviles descarguen la versión nueva.
-const CACHE = "gym-v17";
+const CACHE = "gym-v18";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", e => {
