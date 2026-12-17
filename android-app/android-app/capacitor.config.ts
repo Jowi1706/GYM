@@ -5,11 +5,15 @@ const config: CapacitorConfig = {
   appName: 'Gym Hipertrofia',
   webDir: 'www',
   plugins: {
-    FirebaseAuthentication: {
-      skipNativeAuth: false,
-      providers: ['google.com']
-    }
+  FirebaseAuthentication: {
+    skipNativeAuth: false,
+    providers: ['google.com']
+  },
+  LocalNotifications: {
+    smallIcon: 'ic_stat_notify',
+    iconColor: '#6d4aff'
   }
+}
 };
 
 export default config;
