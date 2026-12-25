@@ -412,7 +412,7 @@ function save(){try{localStorage.setItem("gymv1",JSON.stringify(st));if(fbUser)f
 function td(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function fd(d){return d.slice(8)+"/"+d.slice(5,7)}
 function mon(s){const d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
-function toast(m){const e=g("toast");e.textContent=tl(m);e.classList.add("s");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("s"),1900)}
+function toast(m){const e=g("toast");e.textContent=tl(m);e.classList.add("s");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("s"),8000)}
 if(!st.start){st.start=td();save()}
 function sessOf(d){const ds=[...st.days].sort((a,b)=>a-b),i=ds.indexOf(d);return i<0?null:P[Math.min(ds.length,6)][i]}
 
@@ -954,7 +954,7 @@ const c=r&&r.credential;
 if(!c||!c.idToken)return;
 const cred=firebase.auth.GoogleAuthProvider.credential(c.idToken,c.accessToken||null);
 await fbAuth.signInWithCredential(cred)
-}catch(e){toast("No se pudo iniciar sesión")}}
+}catch(e){toast("ERR "+(e&&e.code||'')+" "+(e&&e.message||JSON.stringify(e)))}}
 function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().catch(()=>{});
 if(isNative()){const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(FA)FA.signOut().catch(()=>{})}
 fbUser=null;st.ac=null;delAccFlag=0;save();R()}
