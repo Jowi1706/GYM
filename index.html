@@ -412,7 +412,7 @@ function save(){try{localStorage.setItem("gymv1",JSON.stringify(st));if(fbUser)f
 function td(){return new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function fd(d){return d.slice(8)+"/"+d.slice(5,7)}
 function mon(s){const d=dt(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
-function toast(m){const e=g("toast");e.textContent=tl(m);e.classList.add("s");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("s"),8000)}
+function toast(m){const e=g("toast");e.textContent=tl(m);e.classList.add("s");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("s"),1900)}
 if(!st.start){st.start=td();save()}
 function sessOf(d){const ds=[...st.days].sort((a,b)=>a-b),i=ds.indexOf(d);return i<0?null:P[Math.min(ds.length,6)][i]}
 
@@ -646,7 +646,7 @@ return h+`<button class="sv dg" onclick="rst()">${rs?"¿Seguro? Toca otra vez pa
 function vHelp(){return `<div class="c"><b>Doble progresión</b><p>Trabaja en el rango de reps de cada ejercicio. Al llegar al máximo en todas las series, con 1–2 reps en reserva, sube el peso (+2,5 kg; +5 kg en pierna) y vuelve al mínimo.</p></div>
 <div class="c"><b>Cada cuánto subir</b><ul><li>Básicos: cada 1–2 semanas.</li><li>Aislamientos y mancuernas: cada 2–3 semanas, o una rep más.</li><li>Dos sesiones sin llegar al mínimo: baja un 5–10 %.</li></ul></div>
 <div class="c"><b>Variar y descansar</b><ul><li>Varía la rutina cada 4–6 semanas con el botón de Semana.</li><li>Cada 6–8 semanas haz una semana de descarga: mitad de series y ~60 % del peso.</li><li>Proteína de 1,6–2,2 g por kg, dormir 7–9 h.</li></ul></div>`}
-function vGui(){return `<h1>Ajustes</h1><div class="c"><b>Tema</b><div class="chips">${["dark","light","auto"].map(m=>`<button class="chip ${(st.mo||"dark")==m?"on":""}" onclick="mo('${m}')">${{auto:"Auto",light:"Claro",dark:"Oscuro"}[m]}</button>`).join("")}</div><div class="th">${Object.keys(TH).map(k=>`<button class="${(st.th||"Violeta")==k?"on":""}" style="background:${TH[k][0]}" title="${k}" onclick="sth('${k}')"></button>`).join("")}</div></div><div class="c"><b>Idioma</b><div style="margin-top:10px">${lgBtns()}</div></div><div class="c"><b>Cuenta</b><div style="margin-top:10px">${acBox()}</div></div><div class="c"><b>Recordatorios</b><div style="margin-top:6px">${ntBox()}</div></div><div class="c"><b>Tu nombre</b><input class="srch" id="nmi" maxlength="24" placeholder="Tu nombre" value="${esc(st.nm||"")}" onchange="nmS(this.value)"></div><div class="c"><b>Tutorial</b><p class="mu">Vuelve a ver la explicación paso a paso de cada función de la app.</p><button class="sv gh" onclick="tuGo()">Ver tutorial de nuevo</button></div><div class="c"><b>Mis máquinas</b><p class="mu">Cambia el equipo de tu gimnasio y la rutina se adapta.</p><button class="sv" onclick="tab='eq';R()">Editar mis máquinas</button></div>`}
+function vGui(){return `<h1>Ajustes</h1><div class="c"><b>Tema</b><div class="chips">${["dark","light","auto"].map(m=>`<button class="chip ${(st.mo||"dark")==m?"on":""}" onclick="mo('${m}')">${{auto:"Auto",light:"Claro",dark:"Oscuro"}[m]}</button>`).join("")}</div><div class="th">${Object.keys(TH).map(k=>`<button class="${(st.th||"Violeta")==k?"on":""}" style="background:${TH[k][0]}" title="${k}" onclick="sth('${k}')"></button>`).join("")}</div></div><div class="c"><b>Idioma</b><div style="margin-top:10px">${lgBtns()}</div></div><div class="c"><b>Cuenta</b><div style="margin-top:10px">${acBox()}</div></div><div class="c"><b>Recordatorios</b><div style="margin-top:6px">${ntBox()}</div></div><div class="c"><b>Tu nombre</b><input class="srch" id="nmi" maxlength="24" placeholder="Tu nombre" value="${esc(st.nm||"")}" onchange="nmS(this.value)"></div><div class="c"><b>Tutorial</b><p class="mu">Vuelve a ver la explicación paso a paso de cada función de la app.</p><button class="sv gh" onclick="tuGo()">Ver tutorial de nuevo</button></div><div class="c"><b>Mis máquinas</b><p class="mu">Cambia el equipo de tu gimnasio y la rutina se adapta.</p><button class="sv" onclick="tab='eq';R()">Editar mis máquinas</button></div>${isNative()?'<div class="c"><b>Anuncios</b><p class="mu">Gestiona tu consentimiento de privacidad para los anuncios.</p><button class="sv" onclick="adsPrivacy()">Gestionar privacidad de anuncios</button></div>':''}`}
 
 // ===== Muñecos animados v2: cuerpo anatómico y máquinas dibujadas =====
 const RD=Math.PI/180,sn=a=>Math.sin(a*RD),cs=a=>Math.cos(a*RD),ad=(p,l,a)=>[p[0]+l*sn(a),p[1]+l*cs(a)],am=(p,l,a,s)=>[p[0]+s*l*sn(a),p[1]+l*cs(a)];
@@ -889,8 +889,7 @@ if(tok)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:tok,tz:Intl.DateTi
 }catch(e){}}
 function fcmClear(){if(fbUser&&fbDb)fbDb.collection("users").doc(fbUser.uid).set({fcmToken:null,ntOn:false},{merge:true}).catch(()=>{})}
 // Anuncios: solo existen dentro de la app de Android (Capacitor), nunca en la web/PWA.
-// ID de prueba de Google de momento; se cambia por el real cuando haya cuenta de AdMob.
-const AD_UNIT_ID="ca-app-pub-3940256099942544/1033173712";
+const AD_UNIT_ID="ca-app-pub-9642277857119764/8503074766";
 const AD_MIN_GAP_MS=4*60*60*1000; // como mucho un anuncio cada 4 horas
 let adBusy=false;
 function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -907,11 +906,22 @@ await AdMob.showInterstitial();
 localStorage.setItem("gymAdLast",String(Date.now()))
 }catch(e){}
 adBusy=false}
-function adsInit(){
+async function adsInit(){
 if(!isNative())return;
 const AdMob=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
 if(!AdMob)return;
-AdMob.initialize().then(()=>adsMaybeShow()).catch(()=>{})}
+try{
+await AdMob.initialize();
+let info=await AdMob.requestConsentInfo();
+if(!info.canRequestAds){info=await AdMob.showConsentForm()}
+if(!info.canRequestAds)return;
+}catch(e){}
+adsMaybeShow()}
+async function adsPrivacy(){
+if(!isNative())return;
+const AdMob=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+if(!AdMob)return;
+try{await AdMob.showPrivacyOptionsForm()}catch(e){}}
 function fbInit(){
 try{
 if(!window.firebase||fbReady)return;
@@ -954,7 +964,7 @@ const c=r&&r.credential;
 if(!c||!c.idToken)return;
 const cred=firebase.auth.GoogleAuthProvider.credential(c.idToken,c.accessToken||null);
 await fbAuth.signInWithCredential(cred)
-}catch(e){toast("ERR "+(e&&e.code||'')+" "+(e&&e.message||JSON.stringify(e)))}}
+}catch(e){toast("No se pudo iniciar sesión")}}
 function gOut(){if(fbUnsub){fbUnsub();fbUnsub=null}if(fbAuth)fbAuth.signOut().catch(()=>{});
 if(isNative()){const FA=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FirebaseAuthentication;if(FA)FA.signOut().catch(()=>{})}
 fbUser=null;st.ac=null;delAccFlag=0;save();R()}
